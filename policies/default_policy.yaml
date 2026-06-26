@@ -1,0 +1,63 @@
+name: default
+version: "1.0"
+description: "Balanced security policy for general AI agent tasks"
+
+restrictions:
+  filesystem:
+    readonly_paths:
+      - "/"
+      - "/etc"
+      - "/usr"
+      - "/bin"
+      - "/sbin"
+    writable_paths:
+      - "/tmp"
+      - "/var/tmp"
+      - "/app"
+    blocked_patterns:
+      - "*.exe"
+      - "*.dll"
+      - "*.bat"
+      - "*.cmd"
+  
+  network:
+    allow_egress: false
+    allowed_domains: []
+    blocked_ports:
+      - 22    # SSH
+      - 23    # Telnet
+      - 3389  # RDP
+      - 445   # SMB
+    max_connections: 10
+  
+  processes:
+    blocked_commands:
+      - "rm -rf /"
+      - "mkfs"
+      - "dd if=/dev/zero"
+      - "chmod 777"
+      - "chown root"
+    max_cpu_percent: 80
+    max_memory_mb: 512
+    max_execution_time_seconds: 300
+  
+  syscalls:
+    blocked_syscalls:
+      - ptrace
+      - mount
+      - umount
+      - reboot
+      - kexec_load
+    monitored_syscalls:
+      - open
+      - connect
+      - execve
+      - clone
+
+actions:
+  on_violation: "kill_and_alert"
+  alert_channels:
+    - log
+    - stdout
+  auto_kill_timeout_seconds: 5
+  notification_webhook: ""
