@@ -2,6 +2,13 @@
 
 A lightweight, containerized security wrapper designed to run AI coding agents in a restricted environment. It monitors system calls, network activity, and file access in real-time using eBPF technology, ensuring a "Never trust, always verify" runtime environment.
 
+**Demo** - https://ashiqkiron.github.io/zero-trust-ai-sandbox/
+
+### Sandbox Active ![](sandbox_active.png)
+### Sandbox Disabled ![](sandbox_disabled.png)
+### Export Audit Log ![](export_audit.png)
+
+
 ## Project Overview
 
 As AI agents become more autonomous, the risk of them executing dangerous commands or leaking sensitive data increases. This project provides a forensic-grade sandbox that isolates AI tasks, enforces strict security policies, and maintains a hash-chained audit trail for incident response. It is built to align with NIST SP 800-53 (AC-3, AC-6) compliance standards.
