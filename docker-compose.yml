@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  ai-sandbox:
+    build: ./sandbox
+    container_name: ai-agent-sandbox
+    read_only: true
+    tmpfs:
+      - /tmp:size=512M
+      - /var/tmp:size=256M
+    volumes:
+      - ./logs:/var/log/sandbox:rw
+      - ./policies:/etc/sandbox/policies:ro
+    network_mode: bridge
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - SANDBOX_POLICY=default
+      - LOG_LEVEL=INFO
+    command: python /app/run_agent.py
+    restart: unless-stopped
+
+  falco:
+    image: falcosecurity/falco:latest
+    container_name: falco-monitor
+    privileged: true
+    volumes:
+      - /var/run/docker.sock:/host/var/run/docker.sock
+      - /dev:/host/dev
+      - /proc:/host/proc:ro
+      - /boot:/host/boot:ro
+      - /lib/modules:/host/lib/modules:ro
+      - /usr:/host/usr:ro
+      - ./monitoring/falco_rules.yaml:/etc/falco/falco_rules.local.yaml
+      - ./logs:/var/log/falco
+    environment:
+      - FALCO_BPF_PROBE=""
+    command: falco --cri /host/var/run/docker.sock
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
