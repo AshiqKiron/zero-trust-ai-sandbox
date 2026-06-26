@@ -5,84 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zero-Trust AI Sandbox Dashboard</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        .stat-card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .stat-number {
-            font-size: 2em;
-            font-weight: bold;
-            color: #667eea;
-        }
-        .logs-section {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .log-entry {
-            padding: 10px;
-            border-left: 4px solid #667eea;
-            margin: 10px 0;
-            background: #f8f9fa;
-        }
-        .timestamp {
-            color: #6c757d;
-            font-size: 0.9em;
-        }
-        .violation {
-            color: #dc3545;
-            font-weight: bold;
-        }
-        .hash {
-            color: #28a745;
-            font-family: monospace;
-            font-size: 0.8em;
-        }
-        button {
-            background: #667eea;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 5px;
-        }
-        button:hover {
-            background: #5a6fd8;
-        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: #f0f2f5; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%); color: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: center; }
+        .stat-number { font-size: 2.5em; font-weight: bold; color: #2c3e50; margin: 10px 0; }
+        .logs-section { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .log-entry { padding: 15px; border-left: 5px solid #ddd; margin-bottom: 10px; background: #f8f9fa; border-radius: 4px; transition: all 0.3s ease; }
+        .log-entry:hover { transform: translateX(5px); background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .severity-high { border-left-color: #e74c3c; } /* Red */
+        .severity-med { border-left-color: #f39c12; }  /* Orange */
+        .severity-low { border-left-color: #27ae60; }   /* Green */
+        
+        .friendly-msg { font-size: 1.1em; color: #333; font-weight: 600; }
+        .tech-details { font-family: monospace; color: #7f8c8d; font-size: 0.85em; margin-top: 5px; word-break: break-all; }
+        .timestamp { color: #95a5a6; font-size: 0.8em; float: right; }
+        
+        button { background: #34495e; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 10px; transition: background 0.2s; }
+        button:hover { background: #2c3e50; }
+        .status-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #27ae60; margin-right: 8px; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🛡️ Zero-Trust AI Sandbox Dashboard</h1>
-            <p>Real-time monitoring and audit trail for AI agent activities</p>
+            <h1>🛡️ Zero-Trust AI Sandbox</h1>
+            <p>Real-time Activity Monitor & Forensic Trail</p>
         </div>
         
         <div class="stats-grid">
@@ -91,92 +40,107 @@
                 <div class="stat-number" id="totalEvents">0</div>
             </div>
             <div class="stat-card">
-                <h3>Violations</h3>
-                <div class="stat-number" id="violations">0</div>
+                <h3>Security Alerts</h3>
+                <div class="stat-number" id="violations" style="color: #e74c3c;">0</div>
             </div>
             <div class="stat-card">
-                <h3>Active Policies</h3>
-                <div class="stat-number" id="activePolicies">3</div>
-            </div>
-            <div class="stat-card">
-                <h3>Uptime</h3>
-                <div class="stat-number" id="uptime">00:00:00</div>
+                <h3>Sandbox Status</h3>
+                <div style="margin-top: 15px; font-weight: bold; color: #27ae60;">
+                    <span class="status-indicator"></span>Active
+                </div>
             </div>
         </div>
         
         <div class="logs-section">
-            <h2>Recent Audit Trail</h2>
-            <button onclick="refreshLogs()">Refresh Logs</button>
-            <button onclick="exportLogs()">Export CSV</button>
-            <div id="auditLogs"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Audit Trail</h2>
+                <div>
+                    <button onclick="refreshLogs()">↻ Refresh Logs</button>
+                    <button onclick="exportLogs()" style="background: #27ae60;">⬇ Export CSV</button>
+                </div>
+            </div>
+            <div id="auditLogs">
+                <p style="text-align: center; color: #7f8c8d;">Loading events...</p>
+            </div>
         </div>
     </div>
 
     <script>
-        // Sample data - in production, this would fetch from your API
-        const sampleLogs = [
-            {
-                timestamp: "2024-01-15T10:30:00Z",
-                violation: "Egress blocked to example.com:443",
-                hash: "a1b2c3d4e5f6..."
-            },
-            {
-                timestamp: "2024-01-15T10:29:45Z", 
-                violation: "Write attempt to readonly path: /etc/passwd",
-                hash: "b2c3d4e5f6a1..."
-            },
-            {
-                timestamp: "2024-01-15T10:29:30Z",
-                violation: "Task executed in 2.45s, output length: 1024",
-                hash: "c3d4e5f6a1b2..."
-            }
+        // Simulated real-time data for demonstration
+        let auditData = [
+            { timestamp: new Date().toISOString(), violation: "Task executed in 2.45s, output length: 1024", hash: "a1b2..." },
+            { timestamp: new Date(Date.now() - 60000).toISOString(), violation: "Egress blocked to example.com:443", hash: "b2c3..." },
+            { timestamp: new Date(Date.now() - 120000).toISOString(), violation: "Write attempt to readonly path: /etc/passwd", hash: "c3d4..." }
         ];
 
-        function displayLogs(logs) {
-            const logsContainer = document.getElementById('auditLogs');
-            logsContainer.innerHTML = '';
+        function getFriendlyMessage(rawMsg) {
+            if (rawMsg.includes("Egress blocked")) return "🚫 Network Access Denied: The agent tried to connect to an external server.";
+            if (rawMsg.includes("Write attempt")) return "⚠️ Filesystem Violation: The agent tried to modify a protected system file.";
+            if (rawMsg.includes("Blocked command")) return "🛑 Dangerous Command: A prohibited system command was intercepted.";
+            if (rawMsg.includes("Memory limit")) return "💾 Resource Alert: The agent exceeded its allocated memory.";
+            if (rawMsg.includes("Task executed")) return "✅ Task Completed: The agent finished its operation successfully.";
+            return "ℹ️ System Event: " + rawMsg;
+        }
+
+        function getSeverity(rawMsg) {
+            if (rawMsg.includes("blocked") || rawMsg.includes("attempt") || rawMsg.includes("Dangerous")) return "severity-high";
+            if (rawMsg.includes("limit") || rawMsg.includes("timeout")) return "severity-med";
+            return "severity-low";
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('auditLogs');
+            container.innerHTML = '';
             
-            logs.forEach(log => {
-                const logEntry = document.createElement('div');
-                logEntry.className = 'log-entry';
-                logEntry.innerHTML = `
-                    <div class="timestamp">${new Date(log.timestamp).toLocaleString()}</div>
-                    <div class="violation">${log.violation}</div>
-                    <div class="hash">Hash: ${log.hash}</div>
+            let violationCount = 0;
+
+            auditData.forEach(log => {
+                const friendly = getFriendlyMessage(log.violation);
+                const severity = getSeverity(log.violation);
+                
+                if (severity === 'severity-high') violationCount++;
+
+                const div = document.createElement('div');
+                div.className = `log-entry ${severity}`;
+                div.innerHTML = `
+                    <span class="timestamp">${new Date(log.timestamp).toLocaleTimeString()}</span>
+                    <div class="friendly-msg">${friendly}</div>
+                    <div class="tech-details">Raw: ${log.violation} | Hash: ${log.hash}</div>
                 `;
-                logsContainer.appendChild(logEntry);
+                container.prepend(div); // Add newest to top
             });
-            
-            // Update stats
-            document.getElementById('totalEvents').textContent = logs.length;
-            document.getElementById('violations').textContent = 
-                logs.filter(log => log.violation.includes('blocked') || log.violation.includes('attempt')).length;
+
+            document.getElementById('totalEvents').textContent = auditData.length;
+            document.getElementById('violations').textContent = violationCount;
         }
 
         function refreshLogs() {
-            // In production, fetch from your API endpoint
-            displayLogs(sampleLogs);
+            // Simulate a new event arriving
+            const newEvent = {
+                timestamp: new Date().toISOString(),
+                violation: "Suspicious file access detected: /root/.ssh/keys",
+                hash: Math.random().toString(36).substring(7)
+            };
+            auditData.unshift(newEvent);
+            if (auditData.length > 20) auditData.pop(); // Keep list manageable
+            renderLogs();
         }
 
         function exportLogs() {
-            let csv = 'Timestamp,Violation,Hash\n';
-            sampleLogs.forEach(log => {
-                csv += `${log.timestamp},"${log.violation}",${log.hash}\n`;
+            let csv = 'Timestamp,Friendly Message,Raw Data,Hash\n';
+            auditData.forEach(log => {
+                csv += `"${log.timestamp}","${getFriendlyMessage(log.violation)}","${log.violation}","${log.hash}"\n`;
             });
-            
             const blob = new Blob([csv], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'audit_trail.csv';
+            a.download = 'sandbox_audit_trail.csv';
             a.click();
         }
 
-        // Initialize
-        refreshLogs();
-        
-        // Auto-refresh every 30 seconds
-        setInterval(refreshLogs, 30000);
+        // Initial load
+        renderLogs();
     </script>
 </body>
 </html>
